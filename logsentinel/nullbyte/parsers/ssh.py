@@ -22,10 +22,10 @@ _INVALID_USER_RE = re.compile(
     r"Invalid user (?P<user>\S+) from (?P<ip>\S+)"
 )
 _DISCONNECT_RE = re.compile(
-    r"Disconnected from (?:invalid user )?(?P<user>\S+)?\s*(?P<ip>\d+\.\d+\.\d+\.\d+)"
+    r"Disconnected from (?:invalid user )?(?P<user>\S+)?\s*(?P<ip>[0-9a-fA-F:.]+)"
 )
 _CONNECTION_CLOSED_RE = re.compile(
-    r"Connection closed by (?:invalid user )?(?P<user>\S+)?\s*(?P<ip>\d+\.\d+\.\d+\.\d+)"
+    r"Connection closed by (?:invalid user )?(?P<user>\S+)?\s*(?P<ip>[0-9a-fA-F:.]+)"
 )
 
 _MONTH_MAP = {m: i for i, m in enumerate(
