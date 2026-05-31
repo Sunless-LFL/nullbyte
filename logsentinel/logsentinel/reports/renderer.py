@@ -1,4 +1,4 @@
-"""Render scan findings as JSON."""
+"""Render scan findings as JSON or plain text."""
 
 from __future__ import annotations
 
@@ -20,7 +20,11 @@ def render_report(
 ) -> None:
     """Render findings to stdout or a file."""
     rows = _normalize(findings)
-    _render_json(rows, output_path)
+    meta = metadata or {}
+    if fmt == "minimal":
+        _render_minimal(rows, meta, output_path)
+    else:
+        _render_json(rows, output_path)
 
 
 def _normalize(findings: list) -> list[dict]:
@@ -42,6 +46,24 @@ def _parse_geo(raw) -> dict:
         except Exception:
             return {}
     return {}
+
+
+def _render_minimal(rows: list[dict], meta: dict, output_path: Path | None) -> None:
+    from collections import Counter
+    counts = Counter(r.get("severity", "LOW") for r in rows)
+    lines = [f"Total findings: {len(rows)}"]
+    for sev in reversed(SEVERITY_LEVELS):
+        if counts[sev]:
+            lines.append(f"  {sev}: {counts[sev]}")
+    if "risk_score" in meta:
+        lines.append(f"Risk score: {meta['risk_score']}/100")
+    if "files_scanned" in meta:
+        lines.append(f"Files scanned: {meta['files_scanned']}")
+    text = "\n".join(lines)
+    if output_path:
+        output_path.write_text(text, encoding="utf-8")
+    else:
+        _console.print(text)
 
 
 def _render_json(rows: list[dict], output_path: Path | None) -> None:
