@@ -86,6 +86,7 @@ def _render_table(rows: list[dict], meta: dict, output_path: Path | None) -> Non
             return
         _print_severity_bars(con, rows)
         _print_timeline(con, rows)
+        _print_findings_table(con, rows)
     finally:
         if owns_file:
             con.file.close()
@@ -168,6 +169,41 @@ def _print_timeline(con: Console, rows: list[dict]) -> None:
             Text(f" {count}", style=f"bold {color}"),
         )
     con.print(Panel(grid, title="[bold]Attack Timeline (per hour)[/bold]", border_style="dim"))
+
+
+def _print_findings_table(con: Console, rows: list[dict]) -> None:
+    table = Table(
+        show_lines=True,
+        border_style="dim",
+        header_style="bold",
+        title=f"[bold]Findings ({len(rows)})[/bold]",
+        expand=True,
+    )
+    table.add_column("#", style="dim", width=4, justify="right", no_wrap=True)
+    table.add_column("Severity", width=10, no_wrap=True)
+    table.add_column("Rule", style="cyan", no_wrap=True)
+    table.add_column("Source IP", no_wrap=True)
+    table.add_column("Description", ratio=3)
+    table.add_column("Geo", style="dim", no_wrap=True)
+    table.add_column("Timestamp", style="dim", no_wrap=True, width=19)
+
+    for i, row in enumerate(rows, 1):
+        sev = row.get("severity", "LOW")
+        color = SEVERITY_COLORS.get(sev, "white")
+        geo = _parse_geo(row.get("geo"))
+        geo_str = geo.get("country") or "—"
+        ts = _parse_ts(row.get("timestamp"))
+        ts_str = ts.strftime("%Y-%m-%d %H:%M:%S") if ts else "—"
+        table.add_row(
+            str(i),
+            Text(sev, style=f"bold {color}"),
+            row.get("rule_name", ""),
+            row.get("source_ip") or "—",
+            row.get("description", ""),
+            geo_str,
+            ts_str,
+        )
+    con.print(table)
 
 
 def _print_severity_bars(con: Console, rows: list[dict]) -> None:
