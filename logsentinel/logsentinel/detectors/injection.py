@@ -1,4 +1,4 @@
-"""SQL injection pattern detection rule."""
+"""SQL injection and XSS pattern detection rules."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import re
 from typing import Iterable
 from urllib.parse import unquote_plus
 
-from logsentinel.constants import RULE_SQLI
+from logsentinel.constants import RULE_SQLI, RULE_XSS
 from logsentinel.detectors.base import BaseDetector, Finding
 from logsentinel.parsers.base import LogEntry
 
@@ -28,6 +28,24 @@ _SQLI_PATTERNS = [
         r"(\bWAITFOR\s+DELAY\b)",
         r"(BENCHMARK\s*\()",
         r"(\bCHAR\s*\(\d)",
+    ]
+]
+
+# XSS patterns
+_XSS_PATTERNS = [
+    re.compile(p, re.IGNORECASE) for p in [
+        r"(<\s*script[^>]*>)",
+        r"(javascript\s*:)",
+        r"(on\w+\s*=\s*[\"']?[^\"'>]+[\"']?)",
+        r"(<\s*iframe[^>]*>)",
+        r"(<\s*img[^>]+onerror)",
+        r"(document\.cookie)",
+        r"(document\.write\s*\()",
+        r"(eval\s*\()",
+        r"(%3Cscript)",
+        r"(&#x?[0-9a-f]+;.*script)",
+        r"(vbscript\s*:)",
+        r"(<\s*svg[^>]+on\w+)",
     ]
 ]
 
@@ -61,6 +79,37 @@ class SQLInjectionDetector(BaseDetector):
                     rule_name=self.rule_name,
                     severity=severity,
                     description=f"SQL injection attempt detected from {entry.source_ip} on path: {path[:120]}",
+                    source_ip=entry.source_ip,
+                    timestamp=entry.timestamp,
+                    evidence=[f"Path: {path}", f"Matched patterns: {matched[:3]}"],
+                    extra={"path": path, "pattern_count": len(matched)},
+                ))
+
+        return findings
+
+
+class XSSDetector(BaseDetector):
+    """Detects cross-site scripting attempts in HTTP request paths."""
+
+    rule_name = RULE_XSS
+
+    def analyze(self, entries: Iterable[LogEntry]) -> list[Finding]:
+        findings: list[Finding] = []
+
+        for entry in entries:
+            if entry.log_format != "apache_access":
+                continue
+            path = _decode(entry.fields.get("path", ""))
+            if not path:
+                continue
+
+            matched = [p.pattern for p in _XSS_PATTERNS if p.search(path)]
+            if matched:
+                severity = "HIGH" if len(matched) >= 2 else "MEDIUM"
+                findings.append(Finding(
+                    rule_name=self.rule_name,
+                    severity=severity,
+                    description=f"XSS attempt detected from {entry.source_ip} on path: {path[:120]}",
                     source_ip=entry.source_ip,
                     timestamp=entry.timestamp,
                     evidence=[f"Path: {path}", f"Matched patterns: {matched[:3]}"],
