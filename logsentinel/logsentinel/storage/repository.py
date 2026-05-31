@@ -1,7 +1,8 @@
-"""SQLite-backed findings repository with deduplication."""
+"""SQLite-backed findings repository with CRUD, deduplication, and export."""
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import sqlite3
@@ -116,6 +117,18 @@ class FindingsRepository:
     def delete_session(self, session_id: int) -> None:
         with self._connect() as conn:
             conn.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
+
+    def export_json(self, findings: list[dict], path: Path) -> None:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(findings, f, indent=2, default=str)
+
+    def export_csv(self, findings: list[dict], path: Path) -> None:
+        if not findings:
+            return
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=findings[0].keys())
+            writer.writeheader()
+            writer.writerows(findings)
 
     def get_finding_by_id(self, finding_id: int) -> dict | None:
         with self._connect() as conn:
