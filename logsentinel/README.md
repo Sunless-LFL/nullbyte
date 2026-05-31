@@ -44,6 +44,10 @@ python -m nullbyte export --format json --output findings.json
 python -m nullbyte watch /var/log/auth.log
 ```
 
+## Demo
+
+> Screenshot coming soon.
+
 ## Demo Output
 
 ```
