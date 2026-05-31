@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 from rich.console import Console
@@ -84,6 +85,7 @@ def _render_table(rows: list[dict], meta: dict, output_path: Path | None) -> Non
             con.print("[green]No findings to display.[/green]")
             return
         _print_severity_bars(con, rows)
+        _print_timeline(con, rows)
     finally:
         if owns_file:
             con.file.close()
@@ -128,6 +130,44 @@ def _print_summary_panel(con: Console, rows: list[dict], meta: dict) -> None:
         f"[bold]Most active IP:[/bold]  [cyan]{top_ip}[/cyan]"
     )
     con.print(Panel(body, title="[bold cyan]LogSentinel — Scan Dashboard[/bold cyan]", border_style="cyan"))
+
+
+def _parse_ts(raw) -> datetime | None:
+    if isinstance(raw, datetime):
+        return raw
+    if not raw:
+        return None
+    try:
+        return datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except (ValueError, TypeError):
+        return None
+
+
+def _print_timeline(con: Console, rows: list[dict]) -> None:
+    buckets: dict[str, int] = {}
+    for r in rows:
+        ts = _parse_ts(r.get("timestamp"))
+        if ts is None:
+            continue
+        key = ts.strftime("%m-%d %H:00")
+        buckets[key] = buckets.get(key, 0) + 1
+    if not buckets:
+        return
+    sorted_buckets = sorted(buckets.items())
+    if len(sorted_buckets) > 24:
+        sorted_buckets = sorted_buckets[-24:]
+    max_count = max(v for _, v in sorted_buckets)
+    grid = Table.grid(padding=(0, 1))
+    for label, count in sorted_buckets:
+        bar_len = max(1, round(count / max_count * _BAR_WIDTH))
+        intensity = count / max_count
+        color = "red" if intensity >= 0.75 else "orange1" if intensity >= 0.50 else "yellow" if intensity >= 0.25 else "green"
+        grid.add_row(
+            Text(label, style="dim"),
+            Text("█" * bar_len, style=color),
+            Text(f" {count}", style=f"bold {color}"),
+        )
+    con.print(Panel(grid, title="[bold]Attack Timeline (per hour)[/bold]", border_style="dim"))
 
 
 def _print_severity_bars(con: Console, rows: list[dict]) -> None:
