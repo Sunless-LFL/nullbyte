@@ -87,6 +87,7 @@ def _render_table(rows: list[dict], meta: dict, output_path: Path | None) -> Non
         _print_severity_bars(con, rows)
         _print_timeline(con, rows)
         _print_findings_table(con, rows)
+        _print_ip_bar_chart(con, rows)
     finally:
         if owns_file:
             con.file.close()
@@ -204,6 +205,37 @@ def _print_findings_table(con: Console, rows: list[dict]) -> None:
             ts_str,
         )
     con.print(table)
+
+
+def _print_ip_bar_chart(con: Console, rows: list[dict]) -> None:
+    ip_data: dict[str, dict] = {}
+    for r in rows:
+        ip = r.get("source_ip")
+        if not ip:
+            continue
+        if ip not in ip_data:
+            geo = _parse_geo(r.get("geo"))
+            ip_data[ip] = {"count": 0, "max_sev": "LOW", "country": geo.get("country") or ""}
+        ip_data[ip]["count"] += 1
+        rsev = r.get("severity", "LOW")
+        if _sev_order(rsev) > _sev_order(ip_data[ip]["max_sev"]):
+            ip_data[ip]["max_sev"] = rsev
+    if not ip_data:
+        return
+    top = sorted(ip_data.items(), key=lambda x: x[1]["count"], reverse=True)[:10]
+    max_count = top[0][1]["count"]
+    grid = Table.grid(padding=(0, 1))
+    for ip, data in top:
+        color = SEVERITY_COLORS.get(data["max_sev"], "white")
+        bar_len = max(1, round(data["count"] / max_count * _BAR_WIDTH))
+        country = f" [{data['country']}]" if data["country"] else ""
+        grid.add_row(
+            Text(f"{ip:15}", style="cyan"),
+            Text("█" * bar_len, style=color),
+            Text(f" {data['count']}", style=f"bold {color}"),
+            Text(country, style="dim"),
+        )
+    con.print(Panel(grid, title="[bold]Top Attacker IPs[/bold]", border_style="dim"))
 
 
 def _print_severity_bars(con: Console, rows: list[dict]) -> None:
