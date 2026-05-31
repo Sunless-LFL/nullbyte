@@ -8,6 +8,7 @@ from pathlib import Path
 
 from rich.console import Console
 from rich.panel import Panel
+from rich.table import Table
 from rich.text import Text
 
 from logsentinel.constants import SEVERITY_COLORS, SEVERITY_LEVELS
@@ -81,6 +82,8 @@ def _render_table(rows: list[dict], meta: dict, output_path: Path | None) -> Non
         _print_summary_panel(con, rows, meta)
         if not rows:
             con.print("[green]No findings to display.[/green]")
+            return
+        _print_severity_bars(con, rows)
     finally:
         if owns_file:
             con.file.close()
@@ -125,6 +128,26 @@ def _print_summary_panel(con: Console, rows: list[dict], meta: dict) -> None:
         f"[bold]Most active IP:[/bold]  [cyan]{top_ip}[/cyan]"
     )
     con.print(Panel(body, title="[bold cyan]LogSentinel — Scan Dashboard[/bold cyan]", border_style="cyan"))
+
+
+def _print_severity_bars(con: Console, rows: list[dict]) -> None:
+    counts = Counter(r.get("severity", "LOW") for r in rows)
+    total = len(rows)
+    if total == 0:
+        return
+    grid = Table.grid(padding=(0, 1))
+    for sev in reversed(SEVERITY_LEVELS):
+        cnt = counts.get(sev, 0)
+        if cnt == 0:
+            continue
+        color = SEVERITY_COLORS.get(sev, "white")
+        bar_len = max(1, round(cnt / total * _BAR_WIDTH))
+        grid.add_row(
+            Text(f"{sev:8}", style=f"bold {color}"),
+            Text("█" * bar_len, style=color),
+            Text(f" {cnt}", style=f"dim {color}"),
+        )
+    con.print(Panel(grid, title="[bold]Severity Distribution[/bold]", border_style="dim"))
 
 
 def _render_minimal(rows: list[dict], meta: dict, output_path: Path | None) -> None:
