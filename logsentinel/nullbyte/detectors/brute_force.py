@@ -46,7 +46,7 @@ class BruteForceDetector(BaseDetector):
             timestamps.sort()
             max_burst = self._max_burst_in_window(timestamps, window)
 
-            if max_burst >= threshold:
+            if max_burst >= threshold:  # >= so exactly threshold failures triggers detection
                 severity = "CRITICAL" if max_burst >= threshold * 5 else "HIGH"
                 targets = list(usernames[ip])
                 findings.append(Finding(
