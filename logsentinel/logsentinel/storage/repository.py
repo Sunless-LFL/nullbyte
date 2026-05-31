@@ -1,0 +1,99 @@
+"""SQLite-backed findings repository — basic CRUD."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+from logsentinel.constants import DEFAULT_DB_PATH, SEVERITY_ORDER
+from logsentinel.detectors.base import Finding
+from logsentinel.storage.models import SCHEMA_SQL
+
+
+class FindingsRepository:
+    """Manages persistence of scan sessions and findings in SQLite."""
+
+    def __init__(self, db_path: Path | str | None = None):
+        self._db_path = Path(db_path) if db_path else Path(DEFAULT_DB_PATH)
+        self._init_db()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self._db_path)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA foreign_keys=ON")
+        return conn
+
+    def _init_db(self) -> None:
+        with self._connect() as conn:
+            conn.executescript(SCHEMA_SQL)
+
+    def save_session(
+        self,
+        files_scanned: int = 0,
+        entries_parsed: int = 0,
+        threat_count: int = 0,
+        risk_score: int = 0,
+    ) -> int:
+        with self._connect() as conn:
+            cur = conn.execute(
+                "INSERT INTO sessions (files_scanned, entries_parsed, threat_count, risk_score) "
+                "VALUES (?, ?, ?, ?)",
+                (files_scanned, entries_parsed, threat_count, risk_score),
+            )
+            return cur.lastrowid
+
+    def save_findings(self, session_id: int, findings: list[Finding]) -> int:
+        rows = []
+        for f in findings:
+            rows.append((
+                session_id,
+                f.rule_name,
+                f.severity,
+                f.description,
+                f.source_ip,
+                f.timestamp.isoformat() if f.timestamp else None,
+                json.dumps(f.evidence),
+                json.dumps(f.extra),
+                json.dumps(f.geo),
+                None,
+            ))
+
+        with self._connect() as conn:
+            conn.executemany(
+                "INSERT INTO findings "
+                "(session_id, rule_name, severity, description, source_ip, timestamp, "
+                "evidence, extra, geo, fingerprint) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                rows,
+            )
+        return len(rows)
+
+    def get_latest_session_findings(
+        self, severity_filter: str | None = None
+    ) -> list[dict]:
+        with self._connect() as conn:
+            row = conn.execute("SELECT id FROM sessions ORDER BY id DESC LIMIT 1").fetchone()
+            if not row:
+                return []
+            session_id = row["id"]
+
+            query = "SELECT * FROM findings WHERE session_id = ?"
+            params: list[Any] = [session_id]
+            query += " ORDER BY CASE severity WHEN 'CRITICAL' THEN 0 WHEN 'HIGH' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END"
+
+            rows = conn.execute(query, params).fetchall()
+            return [dict(r) for r in rows]
+
+    def get_sessions(self, limit: int = 10) -> list[dict]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM sessions ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def get_finding_by_id(self, finding_id: int) -> dict | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM findings WHERE id = ?", (finding_id,)).fetchone()
+            return dict(row) if row else None
