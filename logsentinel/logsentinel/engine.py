@@ -17,6 +17,7 @@ from logsentinel.detectors.priv_esc import PrivilegeEscalationDetector
 from logsentinel.detectors.suspicious_ua import SuspiciousUserAgentDetector
 from logsentinel.parsers.base import LogEntry
 from logsentinel.parsers.ingestion import collect_log_files, ingest_files
+from logsentinel.reports.renderer import render_report
 from logsentinel.storage.repository import FindingsRepository
 from logsentinel.utils import geo_ip as geo
 from logsentinel.utils.reputation import overall_risk_score
@@ -79,8 +80,20 @@ def run_analysis(
 
     detectors = _build_detectors()
     all_findings: list[Finding] = []
-    for detector in detectors:
-        all_findings.extend(detector.analyze(all_entries))
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        BarColumn(),
+        TaskProgressColumn(),
+        TimeElapsedColumn(),
+        console=console,
+    ) as progress:
+        task = progress.add_task("Running detectors...", total=len(detectors))
+        for detector in detectors:
+            progress.update(task, description=f"[cyan]{detector.rule_name}[/cyan]")
+            all_findings.extend(detector.analyze(all_entries))
+            progress.advance(task)
 
     # Geo-IP enrichment
     geo_enabled = cfg.get("detection.geo_ip.enabled", True)
@@ -108,5 +121,15 @@ def run_analysis(
     )
     repo.save_findings(session_id, all_findings)
 
-    console.print(f"[bold]Found {len(all_findings)} threat(s)  risk={risk_score}/100[/bold]")
+    render_report(
+        findings=all_findings,
+        fmt=fmt,
+        output_path=output_path,
+        metadata={
+            "files_scanned": len(files),
+            "entries_parsed": len(all_entries),
+            "risk_score": risk_score,
+        },
+    )
+
     return all_findings
