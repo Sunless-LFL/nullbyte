@@ -93,6 +93,14 @@ class FindingsRepository:
 
             query = "SELECT * FROM findings WHERE session_id = ?"
             params: list[Any] = [session_id]
+
+            if severity_filter:
+                min_idx = SEVERITY_ORDER.get(severity_filter.upper(), 0)
+                valid = [s for s, i in SEVERITY_ORDER.items() if i >= min_idx]
+                placeholders = ",".join("?" * len(valid))
+                query += f" AND severity IN ({placeholders})"
+                params.extend(valid)
+
             query += " ORDER BY CASE severity WHEN 'CRITICAL' THEN 0 WHEN 'HIGH' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END"
 
             rows = conn.execute(query, params).fetchall()
@@ -104,6 +112,10 @@ class FindingsRepository:
                 "SELECT * FROM sessions ORDER BY id DESC LIMIT ?", (limit,)
             ).fetchall()
             return [dict(r) for r in rows]
+
+    def delete_session(self, session_id: int) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
 
     def get_finding_by_id(self, finding_id: int) -> dict | None:
         with self._connect() as conn:
