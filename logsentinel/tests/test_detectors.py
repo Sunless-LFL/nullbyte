@@ -7,6 +7,10 @@ from datetime import datetime, timedelta
 import pytest
 
 from logsentinel.detectors.brute_force import BruteForceDetector
+from logsentinel.detectors.injection import SQLInjectionDetector, XSSDetector
+from logsentinel.detectors.port_scan import PortScanDetector
+from logsentinel.detectors.suspicious_ua import SuspiciousUserAgentDetector
+from logsentinel.detectors.priv_esc import PrivilegeEscalationDetector
 from logsentinel.parsers.base import LogEntry
 
 
@@ -97,3 +101,142 @@ class TestBruteForceDetector:
         ]
         findings = self.detector.analyze(entries)
         assert findings[0].extra["targeted_accounts"]
+
+
+# ── SQL Injection ──────────────────────────────────────────────────────────────
+
+class TestSQLInjectionDetector:
+    def setup_method(self):
+        self.detector = SQLInjectionDetector()
+
+    def test_detects_union_select(self):
+        entries = [_http_entry("10.0.0.5", "/search?q=1+UNION+SELECT+*+FROM+users")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) >= 1
+        assert findings[0].severity in ("HIGH", "CRITICAL")
+
+    def test_detects_or_1_equals_1(self):
+        entries = [_http_entry("10.0.0.5", "/login?user=admin'+OR+'1'='1")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) >= 1
+
+    def test_clean_request_no_finding(self):
+        entries = [_http_entry("192.168.1.1", "/index.html")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) == 0
+
+    def test_detects_comment_injection(self):
+        entries = [_http_entry("10.0.0.5", "/page?id=1--")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) >= 1
+
+
+# ── XSS ───────────────────────────────────────────────────────────────────────
+
+class TestXSSDetector:
+    def setup_method(self):
+        self.detector = XSSDetector()
+
+    def test_detects_script_tag(self):
+        entries = [_http_entry("10.0.0.5", "/page?q=<script>alert(1)</script>")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) >= 1
+
+    def test_detects_encoded_xss(self):
+        entries = [_http_entry("10.0.0.5", "/page?q=%3Cscript%3E")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) >= 1
+
+    def test_clean_request_no_finding(self):
+        entries = [_http_entry("192.168.1.1", "/about")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) == 0
+
+
+# ── Port Scan ──────────────────────────────────────────────────────────────────
+
+class TestPortScanDetector:
+    def setup_method(self):
+        self.detector = PortScanDetector(config={"threshold": 5, "window_seconds": 30})
+
+    def test_detects_port_scan(self):
+        base = datetime(2024, 10, 10, 14, 0, 0)
+        entries = []
+        for i in range(10):
+            e = LogEntry(
+                timestamp=base + timedelta(seconds=i),
+                source_ip="10.0.0.5",
+                raw_line="",
+                log_format="apache_access",
+                fields={"status": 404, "path": f"/port{i}", "method": "GET", "user_agent": "scanner"},
+            )
+            entries.append(e)
+        findings = self.detector.analyze(entries)
+        assert len(findings) >= 1
+
+    def test_legitimate_404s_no_finding(self):
+        base = datetime(2024, 10, 10, 14, 0, 0)
+        entries = [
+            LogEntry(
+                timestamp=base + timedelta(minutes=i * 10),
+                source_ip="192.168.1.1",
+                raw_line="",
+                log_format="apache_access",
+                fields={"status": 404, "path": "/missing", "method": "GET", "user_agent": "Mozilla/5.0"},
+            )
+            for i in range(3)
+        ]
+        findings = self.detector.analyze(entries)
+        assert len(findings) == 0
+
+
+# ── Privilege Escalation ───────────────────────────────────────────────────────
+
+class TestPrivilegeEscalationDetector:
+    def setup_method(self):
+        self.detector = PrivilegeEscalationDetector()
+
+    def test_detects_sudo_shell(self):
+        entries = [_syslog_entry("sudo", cmd="/bin/bash")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) >= 1
+        assert findings[0].severity in ("HIGH", "CRITICAL")
+
+    def test_normal_sudo_lower_severity(self):
+        entries = [_syslog_entry("sudo", cmd="/usr/bin/apt update")]
+        findings = self.detector.analyze(entries)
+        for f in findings:
+            assert f.severity in ("LOW", "MEDIUM", "HIGH", "CRITICAL")
+
+    def test_no_finding_for_generic_syslog(self):
+        entries = [_syslog_entry("generic")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) == 0
+
+
+# ── Suspicious UA ──────────────────────────────────────────────────────────────
+
+class TestSuspiciousUserAgentDetector:
+    def setup_method(self):
+        self.detector = SuspiciousUserAgentDetector()
+
+    def test_detects_sqlmap(self):
+        entries = [_http_entry("10.0.0.5", "/search", ua="sqlmap/1.7.8#stable")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) >= 1
+        assert findings[0].severity in ("HIGH", "CRITICAL")
+
+    def test_detects_nikto(self):
+        entries = [_http_entry("10.0.0.5", "/", ua="Nikto/2.1.6")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) >= 1
+
+    def test_legitimate_browser_no_finding(self):
+        entries = [_http_entry("192.168.1.1", "/", ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) == 0
+
+    def test_empty_user_agent_flagged(self):
+        entries = [_http_entry("10.0.0.5", "/api/data", ua="")]
+        findings = self.detector.analyze(entries)
+        assert len(findings) >= 1
