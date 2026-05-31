@@ -56,6 +56,9 @@ class BaseLogParser(ABC):
 
     def parse_file(self, path: Path) -> Generator[LogEntry, None, None]:
         """Yield LogEntry objects from a file, handling gzip and encoding errors."""
+        if path.stat().st_size == 0:
+            return
+
         opener = gzip.open if path.suffix == ".gz" else open
         mode = "rt"
 
