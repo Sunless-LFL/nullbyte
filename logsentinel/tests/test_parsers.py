@@ -9,6 +9,7 @@ import pytest
 
 from logsentinel.parsers.apache import ApacheLogParser
 from logsentinel.parsers.ssh import SSHLogParser
+from logsentinel.parsers.syslog import SyslogParser
 from logsentinel.parsers.windows import WindowsEventParser
 
 
@@ -116,6 +117,34 @@ class TestSSHLogParser:
         assert len(entries) > 0
         for entry in entries:
             assert entry.log_format == "ssh_auth"
+
+
+# ── Syslog parser ──────────────────────────────────────────────────────────────
+
+class TestSyslogParser:
+    def setup_method(self):
+        self.parser = SyslogParser()
+
+    def test_parse_sudo_event(self):
+        line = "Oct 10 14:00:02 server sudo[9999]:   alice : TTY=pts/0 ; PWD=/home/alice ; USER=root ; COMMAND=/bin/bash"
+        entry = self.parser.parse_line(line)
+        assert entry is not None
+        assert entry.fields["event"] == "sudo"
+        assert entry.fields["username"] == "alice"
+
+    def test_parse_generic_syslog_line(self):
+        line = "Oct 10 14:00:03 server cron[8888]: (root) CMD (/usr/lib/cron/run-crons)"
+        entry = self.parser.parse_line(line)
+        assert entry is not None
+        assert entry.fields["process"] == "cron"
+
+    def test_can_parse_syslog(self, sample_syslog):
+        lines = sample_syslog.read_text().splitlines()
+        assert self.parser.can_parse(lines) is True
+
+    def test_parse_file_yields_entries(self, sample_syslog):
+        entries = list(self.parser.parse_file(sample_syslog))
+        assert len(entries) > 0
 
 
 # ── Windows Event parser ───────────────────────────────────────────────────────
