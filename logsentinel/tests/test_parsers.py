@@ -9,6 +9,7 @@ import pytest
 
 from logsentinel.parsers.apache import ApacheLogParser
 from logsentinel.parsers.ssh import SSHLogParser
+from logsentinel.parsers.windows import WindowsEventParser
 
 
 # ── Apache parser ─────────────────────────────────────────────────────────────
@@ -115,6 +116,30 @@ class TestSSHLogParser:
         assert len(entries) > 0
         for entry in entries:
             assert entry.log_format == "ssh_auth"
+
+
+# ── Windows Event parser ───────────────────────────────────────────────────────
+
+class TestWindowsEventParser:
+    def setup_method(self):
+        self.parser = WindowsEventParser()
+
+    def test_parse_file_yields_entries(self, sample_windows_log):
+        entries = list(self.parser.parse_file(sample_windows_log))
+        assert len(entries) > 0
+
+    def test_failed_logon_event(self, sample_windows_log):
+        entries = list(self.parser.parse_file(sample_windows_log))
+        failed = [e for e in entries if e.fields.get("event_id") == 4625]
+        assert len(failed) >= 1
+
+    def test_can_parse_windows_csv(self, sample_windows_log):
+        lines = sample_windows_log.read_text().splitlines()
+        assert self.parser.can_parse(lines) is True
+
+    def test_entry_has_machine_name(self, sample_windows_log):
+        entries = list(self.parser.parse_file(sample_windows_log))
+        assert all(e.fields.get("machine") for e in entries)
 
 
 # ── Edge cases ─────────────────────────────────────────────────────────────────
