@@ -6,10 +6,10 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from logsentinel.detectors.base import Finding
-from logsentinel.detectors.registry import get_all_detectors, list_rules
-from logsentinel.parsers.base import LogEntry
-from logsentinel.utils.reputation import compute_ip_reputation, overall_risk_score
+from nullbyte.detectors.base import Finding
+from nullbyte.detectors.registry import get_all_detectors, list_rules
+from nullbyte.parsers.base import LogEntry
+from nullbyte.utils.reputation import compute_ip_reputation, overall_risk_score
 
 
 def _ssh_failures(ip: str, count: int) -> list[LogEntry]:
@@ -95,7 +95,7 @@ class TestFullDetectionPipeline:
         assert "10.0.0.2" in rep
 
     def test_severity_filter_logic(self):
-        from logsentinel.detectors.base import severity_gte
+        from nullbyte.detectors.base import severity_gte
         assert severity_gte("HIGH", "LOW") is True
         assert severity_gte("LOW", "HIGH") is False
         assert severity_gte("CRITICAL", "CRITICAL") is True

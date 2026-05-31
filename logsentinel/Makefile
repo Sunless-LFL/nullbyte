@@ -5,35 +5,35 @@ install:
 	pip install -e .
 
 run:
-	python -m logsentinel analyze sample_logs/
+	python -m nullbyte analyze sample_logs/
 
 demo:
-	python -m logsentinel analyze sample_logs/ --format table
+	python -m nullbyte analyze sample_logs/ --format table
 
 test:
 	pytest tests/ -v --tb=short
 
 test-cov:
-	pytest tests/ -v --cov=logsentinel --cov-report=term-missing --cov-report=html
+	pytest tests/ -v --cov=nullbyte --cov-report=term-missing --cov-report=html
 
 lint:
-	python -m py_compile logsentinel/**/*.py logsentinel/*.py
+	python -m py_compile nullbyte/**/*.py nullbyte/*.py
 	@echo "Syntax check passed."
 
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 	find . -type f -name "*.pyc" -delete 2>/dev/null || true
 	rm -rf .pytest_cache htmlcov .coverage
-	rm -f logsentinel.db
+	rm -f nullbyte.db
 
 watch:
-	python -m logsentinel watch sample_logs/auth.log
+	python -m nullbyte watch sample_logs/auth.log
 
 history:
-	python -m logsentinel history
+	python -m nullbyte history
 
 help:
-	@echo "LogSentinel Makefile"
+	@echo "Nullbyte Makefile"
 	@echo ""
 	@echo "Targets:"
 	@echo "  install   - Install dependencies and package"

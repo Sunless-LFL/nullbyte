@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from logsentinel.reports.renderer import render_report, _normalize
+from nullbyte.reports.renderer import render_report, _normalize
 
 
 def _finding_dict(sev: str = "HIGH", rule: str = "brute_force_ssh", ip: str = "10.0.0.1") -> dict:
@@ -30,7 +30,7 @@ class TestNormalize:
         assert result == [d]
 
     def test_finding_objects_converted(self):
-        from logsentinel.detectors.base import Finding
+        from nullbyte.detectors.base import Finding
         from datetime import datetime
         f = Finding(
             rule_name="test",

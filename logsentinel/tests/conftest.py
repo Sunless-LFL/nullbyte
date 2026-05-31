@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for LogSentinel test suite."""
+"""Shared pytest fixtures for Nullbyte test suite."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from logsentinel import config
+from nullbyte import config
 
 
 @pytest.fixture(autouse=True)

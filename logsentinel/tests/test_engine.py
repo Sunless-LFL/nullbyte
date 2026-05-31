@@ -7,8 +7,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from logsentinel.detectors.base import Finding
-from logsentinel.engine import _build_detectors, run_analysis
+from nullbyte.detectors.base import Finding
+from nullbyte.engine import _build_detectors, run_analysis
 
 
 class TestBuildDetectors:
@@ -39,10 +39,10 @@ class TestRunAnalysis:
             '10.0.0.5 - - [10/Oct/2024:14:00:00 +0000] '
             '"GET /search?q=1+UNION+SELECT+*+FROM+users HTTP/1.1" 200 512\n'
         )
-        with patch("logsentinel.engine.FindingsRepository") as mock_repo:
+        with patch("nullbyte.engine.FindingsRepository") as mock_repo:
             mock_repo.return_value.save_session.return_value = 1
             mock_repo.return_value.save_findings.return_value = 1
-            with patch("logsentinel.engine.render_report"):
+            with patch("nullbyte.engine.render_report"):
                 findings = run_analysis(tmp_path, severity_filter="LOW")
         assert isinstance(findings, list)
 
@@ -52,10 +52,10 @@ class TestRunAnalysis:
             '10.0.0.5 - - [10/Oct/2024:14:00:00 +0000] '
             '"GET /search?q=1+UNION+SELECT+*+FROM+users HTTP/1.1" 200 512\n'
         )
-        with patch("logsentinel.engine.FindingsRepository") as mock_repo:
+        with patch("nullbyte.engine.FindingsRepository") as mock_repo:
             mock_repo.return_value.save_session.return_value = 1
             mock_repo.return_value.save_findings.return_value = 1
-            with patch("logsentinel.engine.render_report"):
+            with patch("nullbyte.engine.render_report"):
                 findings = run_analysis(tmp_path, severity_filter="CRITICAL")
         for f in findings:
             assert f.severity == "CRITICAL"

@@ -1,4 +1,4 @@
-# LogSentinel
+# Nullbyte
 
 A powerful command-line security log analyzer for detecting threats, analyzing attack patterns, and generating actionable security reports.
 
@@ -16,8 +16,8 @@ A powerful command-line security log analyzer for detecting threats, analyzing a
 ## Installation
 
 ```bash
-git clone https://github.com/iyadk/logsentinel.git
-cd logsentinel
+git clone https://github.com/iyadk/nullbyte.git
+cd nullbyte
 pip install -r requirements.txt
 pip install -e .
 ```
@@ -26,29 +26,29 @@ pip install -e .
 
 ```bash
 # Analyze a directory of logs
-python -m logsentinel analyze sample_logs/
+python -m nullbyte analyze sample_logs/
 
 # Analyze a single file with severity filter
-python -m logsentinel analyze sample_logs/access.log --severity HIGH
+python -m nullbyte analyze sample_logs/access.log --severity HIGH
 
 # Generate a formatted report
-python -m logsentinel report --format table
+python -m nullbyte report --format table
 
 # View scan history
-python -m logsentinel history
+python -m nullbyte history
 
 # Export findings to JSON
-python -m logsentinel export --format json --output findings.json
+python -m nullbyte export --format json --output findings.json
 
 # Watch a log file in real time
-python -m logsentinel watch /var/log/auth.log
+python -m nullbyte watch /var/log/auth.log
 ```
 
 ## Demo Output
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
-║              LogSentinel — Security Analysis Report           ║
+║              Nullbyte — Security Analysis Report           ║
 ╚══════════════════════════════════════════════════════════════╝
 
  Scan Summary
@@ -99,8 +99,8 @@ python -m logsentinel watch /var/log/auth.log
 ## Project Structure
 
 ```
-logsentinel/
-├── logsentinel/
+nullbyte/
+├── nullbyte/
 │   ├── cli.py          # Click entry point & commands
 │   ├── config.py       # YAML config loader
 │   ├── constants.py    # All magic strings & thresholds

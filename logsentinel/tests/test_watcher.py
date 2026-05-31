@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from logsentinel.detectors.base import Finding
-from logsentinel.watcher import _fingerprint, _print_alert
+from nullbyte.detectors.base import Finding
+from nullbyte.watcher import _fingerprint, _print_alert
 
 
 class TestFingerprint:

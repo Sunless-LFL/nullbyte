@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from logsentinel.parsers.apache import ApacheLogParser
-from logsentinel.parsers.ssh import SSHLogParser
-from logsentinel.parsers.syslog import SyslogParser
-from logsentinel.parsers.windows import WindowsEventParser
+from nullbyte.parsers.apache import ApacheLogParser
+from nullbyte.parsers.ssh import SSHLogParser
+from nullbyte.parsers.syslog import SyslogParser
+from nullbyte.parsers.windows import WindowsEventParser
 
 
 # ── Apache parser ─────────────────────────────────────────────────────────────

@@ -1,14 +1,14 @@
 from setuptools import setup, find_packages
 
 setup(
-    name="logsentinel",
+    name="nullbyte",
     version="1.0.0",
     author="iyadk",
     author_email="iyadkira@gmail.com",
     description="A command-line security log analyzer for threat detection and reporting",
     long_description=open("README.md").read(),
     long_description_content_type="text/markdown",
-    url="https://github.com/iyadk/logsentinel",
+    url="https://github.com/iyadk/nullbyte",
     packages=find_packages(),
     python_requires=">=3.10",
     install_requires=[
@@ -29,7 +29,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "logsentinel=logsentinel.cli:cli",
+            "nullbyte=nullbyte.cli:cli",
         ],
     },
     classifiers=[

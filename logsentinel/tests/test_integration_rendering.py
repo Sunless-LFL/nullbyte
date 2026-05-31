@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from logsentinel.detectors.base import Finding
-from logsentinel.reports.renderer import render_report
+from nullbyte.detectors.base import Finding
+from nullbyte.reports.renderer import render_report
 
 
 def _make_findings(n: int = 5) -> list[Finding]:

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from logsentinel.parsers.detector import detect_parser
-from logsentinel.parsers.ingestion import collect_log_files, ingest_path
+from nullbyte.parsers.detector import detect_parser
+from nullbyte.parsers.ingestion import collect_log_files, ingest_path
 
 
 class TestParserPipelineIntegration:
@@ -58,7 +58,7 @@ class TestParserPipelineIntegration:
         assert entries == []
 
     def test_all_entries_have_timestamps_or_none(self, sample_ssh_log):
-        from logsentinel.parsers.ssh import SSHLogParser
+        from nullbyte.parsers.ssh import SSHLogParser
         from datetime import datetime
         parser = SSHLogParser()
         entries = list(parser.parse_file(sample_ssh_log))
