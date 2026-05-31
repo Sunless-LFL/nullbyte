@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from logsentinel.parsers.apache import ApacheLogParser
+from logsentinel.parsers.ssh import SSHLogParser
 
 
 # ── Apache parser ─────────────────────────────────────────────────────────────
@@ -70,6 +71,50 @@ class TestApacheLogParser:
         entry = self.parser.parse_line(line)
         assert entry is not None
         assert entry.fields["size"] == 0
+
+
+# ── SSH parser ─────────────────────────────────────────────────────────────────
+
+class TestSSHLogParser:
+    def setup_method(self):
+        self.parser = SSHLogParser()
+
+    def test_parse_failed_password(self):
+        line = "Oct 10 14:00:01 server sshd[1234]: Failed password for root from 192.168.1.100 port 54321 ssh2"
+        entry = self.parser.parse_line(line)
+        assert entry is not None
+        assert entry.source_ip == "192.168.1.100"
+        assert entry.fields["event"] == "failed_password"
+        assert entry.fields["username"] == "root"
+
+    def test_parse_accepted_login(self):
+        line = "Oct 10 14:00:04 server sshd[1234]: Accepted password for ubuntu from 10.0.0.1 port 22 ssh2"
+        entry = self.parser.parse_line(line)
+        assert entry is not None
+        assert entry.fields["event"] == "accepted"
+        assert entry.fields["username"] == "ubuntu"
+
+    def test_parse_invalid_user(self):
+        line = "Oct 10 14:00:01 server sshd[5678]: Invalid user hacker from 10.10.10.10 port 22222"
+        entry = self.parser.parse_line(line)
+        assert entry is not None
+        assert entry.fields["event"] == "invalid_user"
+        assert entry.fields["username"] == "hacker"
+
+    def test_parse_unrelated_line_returns_none(self):
+        line = "Oct 10 14:00:00 server kernel: something unrelated"
+        result = self.parser.parse_line(line)
+        assert result is None
+
+    def test_can_parse_ssh_log(self, sample_ssh_log):
+        lines = sample_ssh_log.read_text().splitlines()
+        assert self.parser.can_parse(lines) is True
+
+    def test_parse_file_yields_ssh_entries(self, sample_ssh_log):
+        entries = list(self.parser.parse_file(sample_ssh_log))
+        assert len(entries) > 0
+        for entry in entries:
+            assert entry.log_format == "ssh_auth"
 
 
 # ── Edge cases ─────────────────────────────────────────────────────────────────
