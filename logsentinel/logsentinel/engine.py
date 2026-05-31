@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from rich.console import Console
+from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn, TimeElapsedColumn
 
 from logsentinel import config as cfg
 from logsentinel.constants import SEVERITY_LEVELS
@@ -51,7 +52,29 @@ def run_analysis(
 
     console.print(f"[cyan]Found {len(files)} log file(s) to analyze...[/cyan]")
 
-    all_entries: list[LogEntry] = [entry for _, entry in ingest_files(files)]
+    all_entries: list[LogEntry] = []
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        BarColumn(),
+        TaskProgressColumn(),
+        TimeElapsedColumn(),
+        console=console,
+    ) as progress:
+        task = progress.add_task("Parsing logs...", total=len(files))
+        current_file = None
+
+        for file_path, entry in ingest_files(files):
+            all_entries.append(entry)
+            if file_path != current_file:
+                current_file = file_path
+                progress.update(
+                    task,
+                    description=f"Parsing [cyan]{file_path.name}[/cyan]",
+                    advance=1,
+                )
+
     console.print(f"[green]Parsed {len(all_entries):,} log entries[/green]")
 
     detectors = _build_detectors()
