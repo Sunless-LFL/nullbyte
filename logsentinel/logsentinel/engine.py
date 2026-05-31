@@ -1,0 +1,63 @@
+"""Core analysis engine — parsers + detectors."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from rich.console import Console
+
+from logsentinel import config as cfg
+from logsentinel.constants import SEVERITY_LEVELS
+from logsentinel.detectors.base import Finding, severity_gte
+from logsentinel.detectors.brute_force import BruteForceDetector
+from logsentinel.detectors.injection import SQLInjectionDetector, XSSDetector
+from logsentinel.detectors.port_scan import PortScanDetector
+from logsentinel.detectors.priv_esc import PrivilegeEscalationDetector
+from logsentinel.detectors.suspicious_ua import SuspiciousUserAgentDetector
+from logsentinel.parsers.base import LogEntry
+from logsentinel.parsers.ingestion import collect_log_files, ingest_files
+
+console = Console()
+
+
+def _build_detectors() -> list:
+    detection_cfg = cfg.get("detection", {})
+    return [
+        BruteForceDetector(config=detection_cfg.get("brute_force", {})),
+        PortScanDetector(config=detection_cfg.get("port_scan", {})),
+        SQLInjectionDetector(),
+        XSSDetector(),
+        PrivilegeEscalationDetector(),
+        SuspiciousUserAgentDetector(),
+    ]
+
+
+def run_analysis(
+    path: Path,
+    severity_filter: str | None = None,
+    output_path: Path | None = None,
+    fmt: str = "table",
+    debug: bool = False,
+) -> list[Finding]:
+    """Run the full analysis pipeline on the given path."""
+    files = collect_log_files(path)
+
+    if not files:
+        console.print(f"[yellow]No log files found under {path}[/yellow]")
+        return []
+
+    console.print(f"[cyan]Found {len(files)} log file(s) to analyze...[/cyan]")
+
+    all_entries: list[LogEntry] = [entry for _, entry in ingest_files(files)]
+    console.print(f"[green]Parsed {len(all_entries):,} log entries[/green]")
+
+    detectors = _build_detectors()
+    all_findings: list[Finding] = []
+    for detector in detectors:
+        all_findings.extend(detector.analyze(all_entries))
+
+    if severity_filter:
+        all_findings = [f for f in all_findings if severity_gte(f.severity, severity_filter)]
+
+    console.print(f"[bold]Found {len(all_findings)} threat(s)[/bold]")
+    return all_findings
