@@ -1,15 +1,19 @@
-"""Render scan findings as JSON or plain text."""
+"""Render scan findings as Rich tables, JSON, or plain text."""
 
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 
 from rich.console import Console
+from rich.panel import Panel
+from rich.text import Text
 
-from logsentinel.constants import SEVERITY_LEVELS
+from logsentinel.constants import SEVERITY_COLORS, SEVERITY_LEVELS
 
 _console = Console()
+_BAR_WIDTH = 38
 
 
 def render_report(
@@ -21,10 +25,12 @@ def render_report(
     """Render findings to stdout or a file."""
     rows = _normalize(findings)
     meta = metadata or {}
-    if fmt == "minimal":
+    if fmt == "json":
+        _render_json(rows, output_path)
+    elif fmt == "minimal":
         _render_minimal(rows, meta, output_path)
     else:
-        _render_json(rows, output_path)
+        _render_table(rows, meta, output_path)
 
 
 def _normalize(findings: list) -> list[dict]:
@@ -48,8 +54,80 @@ def _parse_geo(raw) -> dict:
     return {}
 
 
+def _make_console(output_path: Path | None) -> tuple[Console, bool]:
+    if output_path:
+        fh = open(output_path, "w", encoding="utf-8")  # noqa: SIM115
+        return Console(file=fh, highlight=False, markup=False), True
+    return _console, False
+
+
+def _risk_color(score: int) -> str:
+    if score >= 75:
+        return "red"
+    if score >= 50:
+        return "orange1"
+    if score >= 25:
+        return "yellow"
+    return "green"
+
+
+def _sev_order(sev: str) -> int:
+    return SEVERITY_LEVELS.index(sev) if sev in SEVERITY_LEVELS else 0
+
+
+def _render_table(rows: list[dict], meta: dict, output_path: Path | None) -> None:
+    con, owns_file = _make_console(output_path)
+    try:
+        _print_summary_panel(con, rows, meta)
+        if not rows:
+            con.print("[green]No findings to display.[/green]")
+    finally:
+        if owns_file:
+            con.file.close()
+
+
+def _print_summary_panel(con: Console, rows: list[dict], meta: dict) -> None:
+    counts = Counter(r.get("severity", "LOW") for r in rows)
+    risk = meta.get("risk_score", 0)
+    files = meta.get("files_scanned", "?")
+    entries = meta.get("entries_parsed", "?")
+    entries_str = f"{entries:,}" if isinstance(entries, int) else str(entries)
+
+    rule_counts = Counter(r.get("rule_name", "") for r in rows if r.get("rule_name"))
+    top_rule = rule_counts.most_common(1)[0][0] if rule_counts else "—"
+
+    ip_score: dict[str, tuple[int, int]] = {}
+    for r in rows:
+        ip = r.get("source_ip")
+        if not ip:
+            continue
+        sev_idx = _sev_order(r.get("severity", "LOW"))
+        cur = ip_score.get(ip, (-1, 0))
+        ip_score[ip] = (max(cur[0], sev_idx), cur[1] + 1)
+
+    top_ip = max(ip_score, key=lambda k: ip_score[k], default="—")
+    unique_ips = len(ip_score)
+
+    sev_parts = "  ".join(
+        f"[{SEVERITY_COLORS.get(s, 'white')} bold]{s}[/]: {counts.get(s, 0)}"
+        for s in reversed(SEVERITY_LEVELS)
+        if counts.get(s, 0) > 0
+    ) or "[dim]none[/dim]"
+
+    risk_col = _risk_color(risk)
+    body = (
+        f"[bold]Files scanned:[/bold]  {files}    "
+        f"[bold]Log entries:[/bold]  {entries_str}    "
+        f"[bold]Unique IPs:[/bold]  {unique_ips}\n"
+        f"[bold]Total findings:[/bold]  {len(rows)}    {sev_parts}\n"
+        f"[bold]Risk score:[/bold]  [{risk_col} bold]{risk}/100[/]    "
+        f"[bold]Top rule:[/bold]  [cyan]{top_rule}[/cyan]    "
+        f"[bold]Most active IP:[/bold]  [cyan]{top_ip}[/cyan]"
+    )
+    con.print(Panel(body, title="[bold cyan]LogSentinel — Scan Dashboard[/bold cyan]", border_style="cyan"))
+
+
 def _render_minimal(rows: list[dict], meta: dict, output_path: Path | None) -> None:
-    from collections import Counter
     counts = Counter(r.get("severity", "LOW") for r in rows)
     lines = [f"Total findings: {len(rows)}"]
     for sev in reversed(SEVERITY_LEVELS):
