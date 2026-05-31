@@ -1,7 +1,8 @@
-"""SQLite-backed findings repository — basic CRUD."""
+"""SQLite-backed findings repository with deduplication."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from pathlib import Path
@@ -10,6 +11,11 @@ from typing import Any
 from logsentinel.constants import DEFAULT_DB_PATH, SEVERITY_ORDER
 from logsentinel.detectors.base import Finding
 from logsentinel.storage.models import SCHEMA_SQL
+
+
+def _fingerprint(finding: Finding) -> str:
+    raw = f"{finding.rule_name}|{finding.source_ip}|{finding.description[:80]}"
+    return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 
 class FindingsRepository:
@@ -46,8 +52,14 @@ class FindingsRepository:
             return cur.lastrowid
 
     def save_findings(self, session_id: int, findings: list[Finding]) -> int:
+        """Persist findings, deduplicating within the session."""
+        seen_fps: set[str] = set()
         rows = []
         for f in findings:
+            fp = _fingerprint(f)
+            if fp in seen_fps:
+                continue
+            seen_fps.add(fp)
             rows.append((
                 session_id,
                 f.rule_name,
@@ -58,7 +70,7 @@ class FindingsRepository:
                 json.dumps(f.evidence),
                 json.dumps(f.extra),
                 json.dumps(f.geo),
-                None,
+                fp,
             ))
 
         with self._connect() as conn:
