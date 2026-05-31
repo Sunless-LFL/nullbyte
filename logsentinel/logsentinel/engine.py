@@ -16,6 +16,7 @@ from logsentinel.detectors.priv_esc import PrivilegeEscalationDetector
 from logsentinel.detectors.suspicious_ua import SuspiciousUserAgentDetector
 from logsentinel.parsers.base import LogEntry
 from logsentinel.parsers.ingestion import collect_log_files, ingest_files
+from logsentinel.utils import geo_ip as geo
 
 console = Console()
 
@@ -55,6 +56,18 @@ def run_analysis(
     all_findings: list[Finding] = []
     for detector in detectors:
         all_findings.extend(detector.analyze(all_entries))
+
+    # Geo-IP enrichment
+    geo_enabled = cfg.get("detection.geo_ip.enabled", True)
+    if geo_enabled and all_findings:
+        console.print("[dim]Enriching IPs with geo data...[/dim]")
+        seen_ips: set[str] = set()
+        for finding in all_findings:
+            if finding.source_ip and finding.source_ip not in seen_ips:
+                seen_ips.add(finding.source_ip)
+                geo.enrich_finding(finding, enabled=True)
+            elif finding.source_ip:
+                finding.geo = geo.lookup(finding.source_ip)
 
     if severity_filter:
         all_findings = [f for f in all_findings if severity_gte(f.severity, severity_filter)]
