@@ -16,7 +16,9 @@ from logsentinel.detectors.priv_esc import PrivilegeEscalationDetector
 from logsentinel.detectors.suspicious_ua import SuspiciousUserAgentDetector
 from logsentinel.parsers.base import LogEntry
 from logsentinel.parsers.ingestion import collect_log_files, ingest_files
+from logsentinel.storage.repository import FindingsRepository
 from logsentinel.utils import geo_ip as geo
+from logsentinel.utils.reputation import overall_risk_score
 
 console = Console()
 
@@ -72,5 +74,16 @@ def run_analysis(
     if severity_filter:
         all_findings = [f for f in all_findings if severity_gte(f.severity, severity_filter)]
 
-    console.print(f"[bold]Found {len(all_findings)} threat(s)[/bold]")
+    risk_score = overall_risk_score(all_findings)
+
+    repo = FindingsRepository()
+    session_id = repo.save_session(
+        files_scanned=len(files),
+        entries_parsed=len(all_entries),
+        threat_count=len(all_findings),
+        risk_score=risk_score,
+    )
+    repo.save_findings(session_id, all_findings)
+
+    console.print(f"[bold]Found {len(all_findings)} threat(s)  risk={risk_score}/100[/bold]")
     return all_findings
