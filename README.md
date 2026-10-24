@@ -16,7 +16,7 @@ A powerful command-line security log analyzer for detecting threats, analyzing a
 ## Installation
 
 ```bash
-git clone https://github.com/iyadk/nullbyte.git
+git clone https://github.com/Sunless-LFL/nullbyte.git
 cd nullbyte
 pip install -r requirements.txt
 pip install -e .
