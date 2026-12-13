@@ -69,7 +69,7 @@ Each detector implements `analyze(entries) → list[Finding]`. A `Finding` recor
 ## Step 3 — Enrichment
 
 After detection, findings are enriched with:
-- **Geo-IP** — maps the source IP to a country/city (optional, enabled by default).
+- **Geo-IP** — maps the source IP to a country/city (optional, disabled by default).
 - **Risk score** — a single number summarising the overall severity of all findings.
 
 ---
