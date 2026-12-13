@@ -1,0 +1,18 @@
+TimeCreated,Id,LevelDisplayName,Message,MachineName,UserId
+2026-10-10T15:00:03Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:06Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:09Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:12Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:15Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:18Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:21Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:24Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:27Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:30Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:33Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:36Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:39Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:42Z,4625,Audit Failure,An account failed to log on. Account: Administrator Source: 192.0.2.140,WIN-DC01,S-1-0-0
+2026-10-10T15:00:52Z,4624,Audit Success,An account was successfully logged on. Account: alice,WIN-DC01,S-1-5-21-1001
+2026-10-10T15:01:02Z,4672,Audit Success,Special privileges assigned to new logon. Account: svc_backup,WIN-DC01,S-1-5-21-1104
+2026-10-10T15:01:12Z,4720,Audit Success,A user account was created. Account: helpdesk2,WIN-DC01,S-1-5-21-1104

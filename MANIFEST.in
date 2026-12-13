@@ -1,4 +1,5 @@
-include sample_logs/auth.log
-include docs/run.svg
+include LICENSE
 include HOW_IT_WORKS.md
+recursive-include sample_logs *
+recursive-include docs *.svg
 recursive-include tests *.py

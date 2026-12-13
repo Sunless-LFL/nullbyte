@@ -11,12 +11,23 @@ from nullbyte.utils import geo_ip
 @pytest.mark.parametrize("value", [
     "192.0.2.42", "10.0.0.1", "127.0.0.1", "169.254.1.1", "100.64.0.1",
     "224.0.0.1", "2001:db8::1", "::ffff:127.0.0.1", "fe80::1%eth0", "bad-ip",
+    "172.16.5.4", "198.51.100.7", "203.0.113.45", "::1", "fd00::1", "fe80::1", "",
 ])
 def test_nonpublic_address_never_sent(value):
     geo_ip.lookup.cache_clear()
     with patch.object(geo_ip.requests, "get") as get:
         assert geo_ip.lookup(value) == {}
         get.assert_not_called()
+
+
+@pytest.mark.parametrize("value", ["8.8.8.8", "1.1.1.1", "2606:4700:4700::1111"])
+def test_public_address_is_eligible(value):
+    assert not geo_ip.is_private(value)
+
+
+def test_disabled_by_default():
+    config.reset()
+    assert config.DEFAULT_CONFIG["detection"]["geo_ip"]["enabled"] is False
 
 
 def test_offline_overrides_yaml(tmp_path, monkeypatch):

@@ -68,3 +68,6 @@ logs/
 # Distribution
 *.whl
 *.tar.gz
+
+# Synthetic demo logs are part of the repository
+!sample_logs/*.log

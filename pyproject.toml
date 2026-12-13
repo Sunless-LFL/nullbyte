@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "nullbyte"
 version = "1.0.0"
 description = "A command-line security log analyzer for threat detection and reporting"
-authors = [{ name = "iyadk", email = "iyadkira@gmail.com" }]
+authors = [{ name = "Sunless-LFL" }]
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
