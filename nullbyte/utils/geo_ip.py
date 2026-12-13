@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import time
 from functools import lru_cache
 from typing import Any
@@ -10,19 +11,22 @@ import requests
 
 from nullbyte.constants import GEO_IP_API_URL
 
-_PRIVATE_RANGES = (
-    "10.", "172.16.", "172.17.", "172.18.", "172.19.", "172.20.",
-    "172.21.", "172.22.", "172.23.", "172.24.", "172.25.", "172.26.",
-    "172.27.", "172.28.", "172.29.", "172.30.", "172.31.",
-    "192.168.", "127.", "::1", "localhost",
-)
-
 _LAST_REQUEST: list[float] = [0.0]
 _RATE_LIMIT_DELAY = 1.0 / 45  # ip-api free tier: 45 req/s
 
 
 def is_private(ip: str) -> bool:
-    return any(ip.startswith(prefix) for prefix in _PRIVATE_RANGES)
+    """Return True for any address that must not be sent to the public Geo-IP API.
+
+    Uses the standard library instead of string prefixes, so private, loopback,
+    link-local, CGNAT (100.64.0.0/10), documentation (RFC 5737 / RFC 3849) and
+    IPv6 unique-local addresses are all covered. Unparseable values are treated
+    as private, so they are never sent either.
+    """
+    try:
+        return not ipaddress.ip_address(ip.strip()).is_global
+    except ValueError:
+        return True
 
 
 @lru_cache(maxsize=512)

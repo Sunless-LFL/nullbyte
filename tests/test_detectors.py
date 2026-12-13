@@ -240,3 +240,36 @@ class TestSuspiciousUserAgentDetector:
         entries = [_http_entry("10.0.0.5", "/api/data", ua="")]
         findings = self.detector.analyze(entries)
         assert len(findings) >= 1
+
+
+class TestGeoPrivacy:
+    """Addresses that are not globally routable must never be sent to the Geo-IP API."""
+
+    def test_non_global_addresses_are_private(self):
+        from nullbyte.utils.geo_ip import is_private
+
+        for ip in [
+            "10.0.0.1", "172.16.5.4", "192.168.1.1", "127.0.0.1",
+            "100.64.0.1",          # carrier-grade NAT
+            "169.254.10.10",       # link-local
+            "192.0.2.66", "198.51.100.7", "203.0.113.45",  # RFC 5737 documentation
+            "::1", "fd00::1", "fe80::1", "2001:db8::1",    # IPv6 loopback, ULA, link-local, docs
+            "not-an-ip", "",
+        ]:
+            assert is_private(ip), ip
+
+    def test_public_addresses_are_not_private(self):
+        from nullbyte.utils.geo_ip import is_private
+
+        for ip in ["8.8.8.8", "1.1.1.1", "2606:4700:4700::1111"]:
+            assert not is_private(ip), ip
+
+    def test_lookup_skips_private_without_network(self, monkeypatch):
+        from nullbyte.utils import geo_ip
+
+        def fail(*args, **kwargs):
+            raise AssertionError("network call attempted")
+
+        monkeypatch.setattr(geo_ip.requests, "get", fail)
+        geo_ip.lookup.cache_clear()
+        assert geo_ip.lookup("203.0.113.45") == {}

@@ -1,131 +1,106 @@
 # Nullbyte
 
-A powerful command-line security log analyzer for detecting threats, analyzing attack patterns, and generating actionable security reports.
+[![ci](https://github.com/Sunless-LFL/nullbyte/actions/workflows/ci.yml/badge.svg)](https://github.com/Sunless-LFL/nullbyte/actions/workflows/ci.yml)
+![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-3776AB)
+![license](https://img.shields.io/badge/license-MIT-6E40C9)
 
-## Features
+**Nullbyte** is a command-line security log analyzer. It reads web, SSH, syslog and Windows event logs, runs detection rules for common attack patterns, stores findings in SQLite and renders them as a terminal dashboard.
 
-- **Multi-format parsing** — Apache/Nginx access logs, SSH auth logs, syslog, Windows Event logs
-- **Threat detection** — Brute force, port scans, SQLi, XSS, privilege escalation, suspicious user agents
-- **Geo-IP enrichment** — Automatically resolves attacker IPs to countries/cities
-- **IP reputation scoring** — Scores IPs based on attack frequency and pattern severity
-- **Persistent storage** — SQLite-backed findings with full scan history
-- **Rich terminal UI** — Color-coded severity tables, ASCII charts, animated progress
-- **Flexible export** — JSON, CSV, and formatted reports
-- **Live tailing** — Watch mode for real-time log monitoring
+![nullbyte analyze sample_logs/ --no-geo](docs/demo-analyze.svg)
 
-## Installation
+*Real output of `nullbyte analyze sample_logs/ --no-geo` on the synthetic logs shipped in [`sample_logs/`](sample_logs). Regenerate it with `python tools/capture_demo_svg.py`.*
+
+## What it detects
+
+| Rule | Source | Example from the sample logs |
+| --- | --- | --- |
+| `brute_force_ssh` | SSH auth log | 40 failed passwords from one IP within 60 s |
+| `sql_injection` | Web access log | `UNION SELECT`, `' OR '1'='1`, stacked `;DROP TABLE` |
+| `xss_attempt` | Web access log | `<script>` in the query string |
+| `suspicious_user_agent` | Web access log | `sqlmap`, `Nikto` |
+| `privilege_escalation` | syslog `sudo`, Windows 4672 | `www-data` running `/bin/bash -i` as root |
+| `port_scan` | Firewall entries in syslog | many destination ports from one source within 30 s |
+
+Severity is `LOW` → `CRITICAL`; a 0–100 risk score summarises a scan. Thresholds live in the config (`detection.brute_force.threshold`, `window_seconds`, …).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    F["log files / directory<br/>(.log .txt .csv .gz)"] --> D["parsers.detector<br/>format auto-detection"]
+    D --> P1[Apache / Nginx]
+    D --> P2[SSH auth]
+    D --> P3[syslog]
+    D --> P4[Windows CSV]
+    P1 & P2 & P3 & P4 --> E["LogEntry stream"]
+    E --> R["detector registry<br/>brute force · injection · UA · priv-esc · port scan"]
+    R --> G{"Geo-IP?<br/>public IPs only"}
+    G --> S[("SQLite<br/>sessions + findings")]
+    S --> UI["Rich dashboard<br/>report · history · export JSON/CSV"]
+    W["watch: tail a file"] --> R
+```
+
+More detail in [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
+
+## Install
+
+Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/Sunless-LFL/nullbyte.git
 cd nullbyte
-pip install -r requirements.txt
-pip install -e .
+python -m venv .venv
+# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+pip install -e ".[dev]"
 ```
 
-## Quick Start
+This installs the `nullbyte` command; `python -m nullbyte` works as well.
+
+## Usage
 
 ```bash
-# Analyze a directory of logs
-python -m nullbyte analyze sample_logs/
-
-# Analyze a single file with severity filter
-python -m nullbyte analyze sample_logs/access.log --severity HIGH
-
-# Generate a formatted report
-python -m nullbyte report --format table
-
-# View scan history
-python -m nullbyte history
-
-# Export findings to JSON
-python -m nullbyte export --format json --output findings.json
-
-# Watch a log file in real time
-python -m nullbyte watch /var/log/auth.log
+nullbyte analyze sample_logs/ --no-geo           # scan a directory (or a single file)
+nullbyte analyze /var/log/auth.log --severity HIGH
+nullbyte report --severity CRITICAL               # findings of the latest scan
+nullbyte history                                  # past scan sessions
+nullbyte export --format json --output findings.json
+nullbyte watch /var/log/auth.log                  # tail a file and alert live
 ```
 
-## Demo
+![nullbyte history](docs/demo-history.svg)
 
-> Screenshot coming soon.
+### Privacy: Geo-IP enrichment
 
-## Demo Output
+By default, every **public** attacker IP in your logs is sent to `ip-api.com` (plain HTTP, free tier) to add country and ISP. Private, loopback, link-local, CGNAT and documentation addresses are never sent. Use `--no-geo`, or set `detection.geo_ip.enabled: false` in the config file, when the logs are sensitive.
 
-```
-╔══════════════════════════════════════════════════════════════╗
-║              Nullbyte — Security Analysis Report           ║
-╚══════════════════════════════════════════════════════════════╝
+## Sample logs
 
- Scan Summary
- ┌─────────────────────┬────────────┐
- │ Metric              │ Value      │
- ├─────────────────────┼────────────┤
- │ Total Log Lines     │ 15,234     │
- │ Threats Detected    │ 47         │
- │ Unique Attacker IPs │ 12         │
- │ Risk Score          │ 87/100     │
- │ Scan Duration       │ 2.3s       │
- └─────────────────────┴────────────┘
+[`sample_logs/`](sample_logs) is generated by [`tools/generate_sample_logs.py`](tools/generate_sample_logs.py) (fixed random seed). Every address is from the RFC 5737 documentation ranges or a private range, so the files point at no real host.
 
- Threat Findings
- ┌──────────────────────────┬──────────┬───────────────┬──────────┐
- │ Rule                     │ Severity │ Source IP     │ Count    │
- ├──────────────────────────┼──────────┼───────────────┼──────────┤
- │ SSH Brute Force          │ CRITICAL │ 192.168.1.100 │ 523      │
- │ SQL Injection Attempt    │ HIGH     │ 10.0.0.45     │ 12       │
- │ Suspicious User Agent    │ MEDIUM   │ 172.16.0.8    │ 34       │
- │ Privilege Escalation     │ HIGH     │ local         │ 2        │
- └──────────────────────────┴──────────┴───────────────┴──────────┘
+## Tests
 
- Top Attacker IPs
- 192.168.1.100 ████████████████████ 523
- 10.0.0.45     ████                 12
- 172.16.0.8    ███████              34
+```bash
+python -m pytest -q
 ```
 
-## CLI Reference
+103 tests (parsers, detectors, engine, renderer, watcher, CLI, Geo-IP privacy). CI runs them on Ubuntu and Windows with Python 3.10–3.12, then runs the CLI on the sample logs without network access.
 
-| Command    | Description                              |
-|------------|------------------------------------------|
-| `analyze`  | Parse logs and run detection engine      |
-| `report`   | Display findings from last scan          |
-| `history`  | Show past scan sessions                  |
-| `export`   | Export findings to JSON or CSV           |
-| `watch`    | Tail a log file and detect in real time  |
+## Limitations
 
-### Flags
+- **Windows logon brute force is not detected.** 4625 events are parsed, but no rule aggregates them; the sample contains 14 failures from one source and no finding is raised.
+- **`.evtx` is not really supported.** Files are routed to the CSV parser; export them first (`Get-WinEvent … | Export-Csv`).
+- **No aggregation of repeated findings.** Each request with a scanner user agent is a separate finding (12 rows for two scanners in the demo).
+- **Pattern-based detection.** Injection and XSS rules are regular expressions on the request line; they will miss encoded or POST-body payloads and can flag benign URLs.
+- **`report` after a filtered query** shows `Files scanned: ?` and a risk score of 0, and `report --format minimal` prints only totals.
+- Thresholds are global; there is no per-host baseline or allow-list.
 
-| Flag           | Description                              |
-|----------------|------------------------------------------|
-| `--severity`   | Filter by severity: LOW/MEDIUM/HIGH/CRITICAL |
-| `--output`     | Output file path for export/report       |
-| `--format`     | Output format: table/json/minimal        |
+## Roadmap
 
-## Project Structure
-
-```
-nullbyte/
-├── nullbyte/
-│   ├── cli.py          # Click entry point & commands
-│   ├── config.py       # YAML config loader
-│   ├── constants.py    # All magic strings & thresholds
-│   ├── parsers/        # Log format parsers
-│   ├── detectors/      # Threat detection rules
-│   ├── storage/        # SQLite persistence layer
-│   ├── reports/        # Report rendering
-│   └── utils/          # Geo-IP, helpers
-├── tests/              # Pytest test suite
-├── sample_logs/        # Demo log files
-└── .github/workflows/  # CI pipeline
-```
-
-## Sample Logs
-
-The `sample_logs/` directory contains realistic fake log files for immediate demo use:
-- `access.log` — Apache access log with SQLi and scanner traffic
-- `auth.log` — SSH brute force attempts
-- `syslog` — System log with sudo escalation events
-- `windows_events.csv` — Windows Event Log export
+1. Windows 4625 brute-force rule and native `.evtx` parsing.
+2. Group repeated findings by rule and source with first/last seen and count.
+3. Offline Geo-IP (MaxMind GeoLite2) instead of a web API.
+4. Sigma rule import for detections.
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT — see [LICENSE](LICENSE).

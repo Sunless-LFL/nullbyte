@@ -41,8 +41,14 @@ def cli(ctx: click.Context, debug: bool) -> None:
     default="table",
     help="Output format.",
 )
+@click.option(
+    "--no-geo",
+    is_flag=True,
+    default=False,
+    help="Do not send public IPs to the Geo-IP service (ip-api.com).",
+)
 @click.pass_context
-def analyze(ctx: click.Context, path: str, severity: str | None, output: str | None, fmt: str) -> None:
+def analyze(ctx: click.Context, path: str, severity: str | None, output: str | None, fmt: str, no_geo: bool) -> None:
     """Analyze log files at PATH and detect security threats."""
     from nullbyte.engine import run_analysis
 
@@ -52,6 +58,7 @@ def analyze(ctx: click.Context, path: str, severity: str | None, output: str | N
         output_path=Path(output) if output else None,
         fmt=fmt,
         debug=ctx.obj.get("debug", False),
+        geo_enabled=False if no_geo else None,
     )
 
 

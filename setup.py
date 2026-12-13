@@ -6,9 +6,9 @@ setup(
     author="iyadk",
     author_email="iyadkira@gmail.com",
     description="A command-line security log analyzer for threat detection and reporting",
-    long_description=open("README.md").read(),
+    long_description=open("README.md", encoding="utf-8").read(),
     long_description_content_type="text/markdown",
-    url="https://github.com/iyadk/nullbyte",
+    url="https://github.com/Sunless-LFL/nullbyte",
     packages=find_packages(),
     python_requires=">=3.10",
     install_requires=[

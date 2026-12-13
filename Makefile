@@ -5,10 +5,10 @@ install:
 	pip install -e .
 
 run:
-	python -m nullbyte analyze sample_logs/
+	python -m nullbyte analyze sample_logs/ --no-geo
 
 demo:
-	python -m nullbyte analyze sample_logs/ --format table
+	python -m nullbyte analyze sample_logs/ --no-geo --format table
 
 test:
 	pytest tests/ -v --tb=short

@@ -43,6 +43,7 @@ def run_analysis(
     output_path: Path | None = None,
     fmt: str = "table",
     debug: bool = False,
+    geo_enabled: bool | None = None,
 ) -> list[Finding]:
     """Run the full analysis pipeline on the given path."""
     files = collect_log_files(path)
@@ -96,7 +97,9 @@ def run_analysis(
             progress.advance(task)
 
     # Geo-IP enrichment
-    geo_enabled = cfg.get("detection.geo_ip.enabled", True)
+    # Geo-IP sends public attacker IPs to ip-api.com; --no-geo or the config file can turn it off.
+    if geo_enabled is None:
+        geo_enabled = cfg.get("detection.geo_ip.enabled", True)
     if geo_enabled and all_findings:
         console.print("[dim]Enriching IPs with geo data...[/dim]")
         seen_ips: set[str] = set()
