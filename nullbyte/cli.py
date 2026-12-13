@@ -41,8 +41,9 @@ def cli(ctx: click.Context, debug: bool) -> None:
     default="table",
     help="Output format.",
 )
+@click.option("--offline", is_flag=True, help="Skip Geo-IP even when enabled in YAML.")
 @click.pass_context
-def analyze(ctx: click.Context, path: str, severity: str | None, output: str | None, fmt: str) -> None:
+def analyze(ctx: click.Context, path: str, severity: str | None, output: str | None, fmt: str, offline: bool) -> None:
     """Analyze log files at PATH and detect security threats."""
     from nullbyte.engine import run_analysis
 
@@ -52,6 +53,7 @@ def analyze(ctx: click.Context, path: str, severity: str | None, output: str | N
         output_path=Path(output) if output else None,
         fmt=fmt,
         debug=ctx.obj.get("debug", False),
+        offline=offline,
     )
 
 

@@ -63,7 +63,11 @@ findings/
 output/
 logs/
 *.log
+!sample_logs/auth.log
 
 # Distribution
 *.whl
 *.tar.gz
+
+# Synthetic demo logs are part of the repository
+!sample_logs/*.log

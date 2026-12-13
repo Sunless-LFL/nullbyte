@@ -1,0 +1,48 @@
+Oct 10 14:00:01 bastion sshd[4100]: Failed password for root from 192.0.2.66 port 50000 ssh2
+Oct 10 14:00:02 bastion sshd[4101]: Failed password for oracle from 192.0.2.66 port 50001 ssh2
+Oct 10 14:00:03 bastion sshd[4102]: Failed password for test from 192.0.2.66 port 50002 ssh2
+Oct 10 14:00:05 bastion sshd[4103]: Failed password for postgres from 192.0.2.66 port 50003 ssh2
+Oct 10 14:00:07 bastion sshd[4104]: Failed password for ubuntu from 192.0.2.66 port 50004 ssh2
+Oct 10 14:00:08 bastion sshd[4105]: Failed password for ubuntu from 192.0.2.66 port 50005 ssh2
+Oct 10 14:00:10 bastion sshd[4106]: Failed password for oracle from 192.0.2.66 port 50006 ssh2
+Oct 10 14:00:11 bastion sshd[4107]: Failed password for ubuntu from 192.0.2.66 port 50007 ssh2
+Oct 10 14:00:13 bastion sshd[4108]: Failed password for admin from 192.0.2.66 port 50008 ssh2
+Oct 10 14:00:14 bastion sshd[4109]: Failed password for root from 192.0.2.66 port 50009 ssh2
+Oct 10 14:00:15 bastion sshd[4110]: Failed password for root from 192.0.2.66 port 50010 ssh2
+Oct 10 14:00:17 bastion sshd[4111]: Failed password for admin from 192.0.2.66 port 50011 ssh2
+Oct 10 14:00:19 bastion sshd[4112]: Failed password for oracle from 192.0.2.66 port 50012 ssh2
+Oct 10 14:00:21 bastion sshd[4113]: Failed password for postgres from 192.0.2.66 port 50013 ssh2
+Oct 10 14:00:23 bastion sshd[4114]: Failed password for oracle from 192.0.2.66 port 50014 ssh2
+Oct 10 14:00:25 bastion sshd[4115]: Failed password for oracle from 192.0.2.66 port 50015 ssh2
+Oct 10 14:00:26 bastion sshd[4116]: Failed password for oracle from 192.0.2.66 port 50016 ssh2
+Oct 10 14:00:27 bastion sshd[4117]: Failed password for ubuntu from 192.0.2.66 port 50017 ssh2
+Oct 10 14:00:28 bastion sshd[4118]: Failed password for admin from 192.0.2.66 port 50018 ssh2
+Oct 10 14:00:30 bastion sshd[4119]: Failed password for oracle from 192.0.2.66 port 50019 ssh2
+Oct 10 14:00:32 bastion sshd[4120]: Failed password for root from 192.0.2.66 port 50020 ssh2
+Oct 10 14:00:33 bastion sshd[4121]: Failed password for test from 192.0.2.66 port 50021 ssh2
+Oct 10 14:00:35 bastion sshd[4122]: Failed password for admin from 192.0.2.66 port 50022 ssh2
+Oct 10 14:00:37 bastion sshd[4123]: Failed password for oracle from 192.0.2.66 port 50023 ssh2
+Oct 10 14:00:39 bastion sshd[4124]: Failed password for postgres from 192.0.2.66 port 50024 ssh2
+Oct 10 14:00:41 bastion sshd[4125]: Failed password for admin from 192.0.2.66 port 50025 ssh2
+Oct 10 14:00:43 bastion sshd[4126]: Failed password for admin from 192.0.2.66 port 50026 ssh2
+Oct 10 14:00:44 bastion sshd[4127]: Failed password for postgres from 192.0.2.66 port 50027 ssh2
+Oct 10 14:00:45 bastion sshd[4128]: Failed password for admin from 192.0.2.66 port 50028 ssh2
+Oct 10 14:00:47 bastion sshd[4129]: Failed password for oracle from 192.0.2.66 port 50029 ssh2
+Oct 10 14:00:48 bastion sshd[4130]: Failed password for oracle from 192.0.2.66 port 50030 ssh2
+Oct 10 14:00:49 bastion sshd[4131]: Failed password for test from 192.0.2.66 port 50031 ssh2
+Oct 10 14:00:50 bastion sshd[4132]: Failed password for admin from 192.0.2.66 port 50032 ssh2
+Oct 10 14:00:51 bastion sshd[4133]: Failed password for ubuntu from 192.0.2.66 port 50033 ssh2
+Oct 10 14:00:52 bastion sshd[4134]: Failed password for admin from 192.0.2.66 port 50034 ssh2
+Oct 10 14:00:53 bastion sshd[4135]: Failed password for test from 192.0.2.66 port 50035 ssh2
+Oct 10 14:00:54 bastion sshd[4136]: Failed password for postgres from 192.0.2.66 port 50036 ssh2
+Oct 10 14:00:56 bastion sshd[4137]: Failed password for root from 192.0.2.66 port 50037 ssh2
+Oct 10 14:00:57 bastion sshd[4138]: Failed password for oracle from 192.0.2.66 port 50038 ssh2
+Oct 10 14:00:58 bastion sshd[4139]: Failed password for admin from 192.0.2.66 port 50039 ssh2
+Oct 10 14:01:01 bastion sshd[4200]: Invalid user deploy0 from 192.0.2.91 port 51000
+Oct 10 14:01:04 bastion sshd[4201]: Invalid user deploy1 from 192.0.2.91 port 51001
+Oct 10 14:01:07 bastion sshd[4202]: Invalid user deploy2 from 192.0.2.91 port 51002
+Oct 10 14:01:10 bastion sshd[4203]: Invalid user deploy3 from 192.0.2.91 port 51003
+Oct 10 14:01:13 bastion sshd[4204]: Invalid user deploy4 from 192.0.2.91 port 51004
+Oct 10 14:01:16 bastion sshd[4205]: Invalid user deploy5 from 192.0.2.91 port 51005
+Oct 10 14:03:16 bastion sshd[4301]: Accepted publickey for alice from 10.20.0.15 port 52011 ssh2
+Oct 10 14:03:21 bastion sshd[4302]: Failed password for alice from 10.20.0.15 port 52012 ssh2
