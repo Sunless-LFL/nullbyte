@@ -22,7 +22,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "window_seconds": 30,
         },
         "geo_ip": {
-            "enabled": True,
+            "enabled": False,
             "timeout_seconds": 5,
         },
     },

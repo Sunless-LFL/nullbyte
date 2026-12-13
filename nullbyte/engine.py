@@ -96,8 +96,8 @@ def run_analysis(
             progress.advance(task)
 
     # Geo-IP enrichment
-    geo_enabled = cfg.get("detection.geo_ip.enabled", True)
-    if geo_enabled and all_findings:
+    geo_enabled = cfg.get("detection.geo_ip.enabled", False)
+    if geo_enabled is True and all_findings:
         console.print("[dim]Enriching IPs with geo data...[/dim]")
         seen_ips: set[str] = set()
         for finding in all_findings:

@@ -1,6 +1,6 @@
 [build-system]
 requires = ["setuptools>=68.0", "wheel"]
-build-backend = "setuptools.backends.legacy:build"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "nullbyte"
@@ -30,6 +30,12 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=7.4.0", "pytest-cov>=4.1.0"]
+
+[project.urls]
+Repository = "https://github.com/Sunless-LFL/nullbyte"
+
+[tool.setuptools.packages.find]
+include = ["nullbyte*"]
 
 [project.scripts]
 nullbyte = "nullbyte.cli:cli"

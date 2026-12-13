@@ -63,6 +63,7 @@ findings/
 output/
 logs/
 *.log
+!sample_logs/auth.log
 
 # Distribution
 *.whl
