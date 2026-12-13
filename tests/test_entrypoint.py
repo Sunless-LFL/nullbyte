@@ -17,7 +17,9 @@ def test_fixture():
     assert len(log.read_text().splitlines()) == 12
 
 
-def test_sample_analysis(tmp_path):
+def test_sample_analysis(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     log = Path(__file__).resolve().parents[1] / "sample_logs"
     result = subprocess.run(
         [sys.executable, "-m", "nullbyte", "analyze", str(log), "--format", "minimal"],

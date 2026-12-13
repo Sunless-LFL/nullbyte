@@ -5,10 +5,10 @@ install:
 	pip install -e .
 
 run:
-	python -m nullbyte analyze sample_logs/
+	python -m nullbyte analyze sample_logs/ --offline
 
 demo:
-	python -m nullbyte analyze sample_logs/ --format table
+	python -m nullbyte analyze sample_logs/ --offline --format table
 
 test:
 	pytest tests/ -v --tb=short
@@ -17,7 +17,7 @@ test-cov:
 	pytest tests/ -v --cov=nullbyte --cov-report=term-missing --cov-report=html
 
 lint:
-	python -m py_compile nullbyte/**/*.py nullbyte/*.py
+	python -m compileall -q nullbyte
 	@echo "Syntax check passed."
 
 clean:

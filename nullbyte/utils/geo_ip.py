@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from ipaddress import ip_address
 from functools import lru_cache
 from typing import Any
 
@@ -10,19 +11,20 @@ import requests
 
 from nullbyte.constants import GEO_IP_API_URL
 
-_PRIVATE_RANGES = (
-    "10.", "172.16.", "172.17.", "172.18.", "172.19.", "172.20.",
-    "172.21.", "172.22.", "172.23.", "172.24.", "172.25.", "172.26.",
-    "172.27.", "172.28.", "172.29.", "172.30.", "172.31.",
-    "192.168.", "127.", "::1", "localhost",
-)
-
 _LAST_REQUEST: list[float] = [0.0]
 _RATE_LIMIT_DELAY = 1.0 / 45  # ip-api free tier: 45 req/s
 
 
 def is_private(ip: str) -> bool:
-    return any(ip.startswith(prefix) for prefix in _PRIVATE_RANGES)
+    """Keep malformed, scoped and non-public addresses out of enrichment."""
+    if not isinstance(ip, str) or "%" in ip:
+        return True
+    try:
+        address = ip_address(ip)
+    except ValueError:
+        return True
+    address = getattr(address, "ipv4_mapped", None) or address
+    return not address.is_global or address.is_multicast or address.is_reserved
 
 
 @lru_cache(maxsize=512)

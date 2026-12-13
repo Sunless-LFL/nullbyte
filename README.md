@@ -17,7 +17,7 @@ Use Python 3.10+ in a fresh environment. From the repository root,
 python -m venv .venv
 # Activate with source .venv/bin/activate or .venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
-python -m nullbyte analyze sample_logs/ --format minimal
+python -m nullbyte analyze sample_logs/ --format minimal --offline
 nullbyte history
 python -m pytest
 ```
@@ -28,6 +28,6 @@ The twelve records use a documentation address. One HIGH finding describes the b
 
 ## Data boundary
 
-Treat the SQLite history and exports as sensitive. Geo-IP enrichment is disabled by default. Opting in sends addresses to an external HTTP endpoint in plaintext. Keep it off for real incident data. Use synthetic records for issues and test reports.
+Treat the SQLite history and exports as sensitive. Geo-IP enrichment is disabled by default. Opting in sends addresses to an external HTTP endpoint in plaintext. Use `analyze --offline` to override local YAML settings. Malformed, private and documentation addresses are excluded from enrichment. Keep it off for real incident data. Use synthetic records for issues and test reports.
 
 [Internals](HOW_IT_WORKS.md) · [Build and test](.github/workflows/verify.yml)

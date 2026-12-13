@@ -1,0 +1,4 @@
+include sample_logs/auth.log
+include docs/run.svg
+include HOW_IT_WORKS.md
+recursive-include tests *.py
