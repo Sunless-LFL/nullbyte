@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Generator
 
 from nullbyte.parsers.base import BaseLogParser, LogEntry
+from nullbyte.parsers.compressed import guarded, open_text
 
 _WINDOWS_EVENT_IDS = {
     4624: "logon_success",
@@ -44,8 +45,8 @@ class WindowsEventParser(BaseLogParser):
 
     def parse_file(self, path: Path) -> Generator[LogEntry, None, None]:
         try:
-            with open(path, "r", encoding="utf-8-sig", errors="replace") as fh:
-                reader = csv.DictReader(fh)
+            with open_text(path, "utf-8-sig") as fh:
+                reader = csv.DictReader(guarded(fh))
                 if reader.fieldnames is None:
                     return
 

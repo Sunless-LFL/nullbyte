@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-import gzip
 import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Generator
+
+from nullbyte.parsers.compressed import guarded, open_text
 
 
 @dataclass
@@ -59,12 +60,9 @@ class BaseLogParser(ABC):
         if path.stat().st_size == 0:
             return
 
-        opener = gzip.open if path.suffix == ".gz" else open
-        mode = "rt"
-
         try:
-            with opener(path, mode, encoding=self.encoding, errors="replace") as fh:
-                for line in fh:
+            with open_text(path, self.encoding) as fh:
+                for line in guarded(fh):
                     line = line.rstrip("\n\r")
                     if not line.strip():
                         continue

@@ -43,11 +43,10 @@ def detect_parser(path: Path) -> BaseLogParser:
 
 
 def _read_sample(path: Path, n: int = 20) -> list[str]:
-    import gzip
-    opener = gzip.open if path.suffix == ".gz" else open
+    from nullbyte.parsers.compressed import guarded, open_text
     lines: list[str] = []
-    with opener(path, "rt", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
+    with open_text(path, "utf-8") as fh:
+        for line in guarded(fh):
             lines.append(line.rstrip())
             if len(lines) >= n:
                 break
