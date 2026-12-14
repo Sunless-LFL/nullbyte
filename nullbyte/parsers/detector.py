@@ -25,7 +25,8 @@ _EXTENSION_HINTS: dict[str, type[BaseLogParser]] = {
 
 def detect_parser(path: Path) -> BaseLogParser:
     """Return the most appropriate parser for the given file."""
-    suffix = path.suffix.lower().rstrip(".gz")
+    # Look through a trailing .gz to the real extension (rstrip would strip characters, not a suffix).
+    suffix = Path(path.stem).suffix.lower() if path.suffix.lower() == ".gz" else path.suffix.lower()
     if suffix in _EXTENSION_HINTS:
         return _EXTENSION_HINTS[suffix]()
 
@@ -42,11 +43,10 @@ def detect_parser(path: Path) -> BaseLogParser:
 
 
 def _read_sample(path: Path, n: int = 20) -> list[str]:
-    import gzip
-    opener = gzip.open if path.suffix == ".gz" else open
+    from nullbyte.parsers.compressed import guarded, open_text
     lines: list[str] = []
-    with opener(path, "rt", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
+    with open_text(path, "utf-8") as fh:
+        for line in guarded(fh):
             lines.append(line.rstrip())
             if len(lines) >= n:
                 break

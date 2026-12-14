@@ -8,9 +8,11 @@ from nullbyte.detectors.injection import SQLInjectionDetector, XSSDetector
 from nullbyte.detectors.port_scan import PortScanDetector
 from nullbyte.detectors.priv_esc import PrivilegeEscalationDetector
 from nullbyte.detectors.suspicious_ua import SuspiciousUserAgentDetector
+from nullbyte.detectors.windows_logon import WindowsLogonFailureDetector
 
 _REGISTRY: list[type[BaseDetector]] = [
     BruteForceDetector,
+    WindowsLogonFailureDetector,
     PortScanDetector,
     SQLInjectionDetector,
     XSSDetector,

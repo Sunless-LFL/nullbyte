@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Generator
 
 from nullbyte.parsers.base import BaseLogParser, LogEntry
+from nullbyte.parsers.compressed import UnreadableLogError
 from nullbyte.parsers.detector import detect_parser
 
 _SUPPORTED_EXTENSIONS = {".log", ".txt", ".gz", ".csv", ".evtx", ""}
@@ -31,7 +33,10 @@ def ingest_files(paths: list[Path]) -> Generator[tuple[Path, LogEntry], None, No
         try:
             for entry in parser.parse_file(path):
                 yield path, entry
-        except RuntimeError:
+        except RuntimeError as exc:
+            # Say which file was skipped and why; never print its content.
+            reason = str(exc) if isinstance(exc, UnreadableLogError) else "file could not be read"
+            print(f"warning: skipped {path.name}: {reason}", file=sys.stderr)
             continue
 
 
