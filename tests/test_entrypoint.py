@@ -35,6 +35,6 @@ def test_sample_analysis(tmp_path, monkeypatch):
         cwd=tmp_path, capture_output=True, text=True, check=True,
         env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"},
     )
-    assert "Total findings: 22" in result.stdout
+    assert "Total findings: 23" in result.stdout
     assert "CRITICAL: 14" in result.stdout
     assert "Enriching IPs" not in result.stdout  # Geo-IP is off unless opted in

@@ -25,7 +25,8 @@ _EXTENSION_HINTS: dict[str, type[BaseLogParser]] = {
 
 def detect_parser(path: Path) -> BaseLogParser:
     """Return the most appropriate parser for the given file."""
-    suffix = path.suffix.lower().rstrip(".gz")
+    # Look through a trailing .gz to the real extension (rstrip would strip characters, not a suffix).
+    suffix = Path(path.stem).suffix.lower() if path.suffix.lower() == ".gz" else path.suffix.lower()
     if suffix in _EXTENSION_HINTS:
         return _EXTENSION_HINTS[suffix]()
 

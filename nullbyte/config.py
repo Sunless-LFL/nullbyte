@@ -17,6 +17,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "threshold": 10,
             "window_seconds": 60,
         },
+        "brute_force_windows": {
+            "threshold": 10,
+            "window_seconds": 60,
+        },
         "port_scan": {
             "threshold": 20,
             "window_seconds": 30,

@@ -22,6 +22,7 @@ LOG_FORMAT_WINDOWS = "windows_event"
 
 # Detection rule names
 RULE_BRUTE_FORCE = "brute_force_ssh"
+RULE_BRUTE_FORCE_WINDOWS = "brute_force_windows"
 RULE_PORT_SCAN = "port_scan"
 RULE_SQLI = "sql_injection"
 RULE_XSS = "xss_attempt"

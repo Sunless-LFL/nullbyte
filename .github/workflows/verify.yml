@@ -44,5 +44,5 @@ jobs:
           cd "$RUNNER_TEMP"
           python -m nullbyte --help
           nullbyte analyze "$GITHUB_WORKSPACE/sample_logs" --format minimal | tee out.txt
-          grep -q "Total findings: 22" out.txt
+          grep -q "Total findings: 23" out.txt
           ! grep -q "Enriching IPs" out.txt

@@ -13,6 +13,7 @@ from nullbyte.detectors.base import Finding, severity_gte
 from nullbyte.detectors.brute_force import BruteForceDetector
 from nullbyte.detectors.injection import SQLInjectionDetector, XSSDetector
 from nullbyte.detectors.port_scan import PortScanDetector
+from nullbyte.detectors.windows_logon import WindowsLogonFailureDetector
 from nullbyte.detectors.priv_esc import PrivilegeEscalationDetector
 from nullbyte.detectors.suspicious_ua import SuspiciousUserAgentDetector
 from nullbyte.parsers.base import LogEntry
@@ -29,6 +30,7 @@ def _build_detectors() -> list:
     detection_cfg = cfg.get("detection", {})
     return [
         BruteForceDetector(config=detection_cfg.get("brute_force", {})),
+        WindowsLogonFailureDetector(config=detection_cfg.get("brute_force_windows", {})),
         PortScanDetector(config=detection_cfg.get("port_scan", {})),
         SQLInjectionDetector(),
         XSSDetector(),

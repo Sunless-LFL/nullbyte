@@ -14,7 +14,7 @@ from nullbyte.engine import _build_detectors, run_analysis
 class TestBuildDetectors:
     def test_returns_all_detectors(self):
         detectors = _build_detectors()
-        assert len(detectors) == 6
+        assert len(detectors) == 7
 
     def test_detector_names_are_unique(self):
         detectors = _build_detectors()
